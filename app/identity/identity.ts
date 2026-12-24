@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const identity = {
   displayName: "Anas",
   fullName: "Anas Waleed Tahir",
-  role: "Backend & Platform Engineer",
+  role: "AI & Backend Engineer",
   location: "Lahore, Pakistan",
 } as const;
 
