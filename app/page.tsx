@@ -14,7 +14,7 @@ export default function Home() {
         <a className="bracket-link" href="https://www.linkedin.com/in/anas-waleed-tahir-9a5b78214/" rel="noreferrer" target="_blank">
           LinkedIn
         </a>
-        <a className="bracket-link" href="mailto:anastahir707070@gmail.com?subject=Portfolio%20inquiry">
+        <a className="bracket-link" href="mailto:anaswaleedtahir@gmail.com?subject=Portfolio%20inquiry">
           Inquiry
         </a>
       </nav>
