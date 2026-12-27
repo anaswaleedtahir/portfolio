@@ -1,8 +1,10 @@
 import { numberWord } from "./number-word";
 import { article } from "./writing/does-my-search-tool-help/article";
 
+export const emailAddress = "anaswaleedtahir@gmail.com";
+
 export const links = {
-  email: "mailto:anaswaleedtahir@gmail.com?subject=Portfolio%20inquiry",
+  email: `mailto:${emailAddress}?subject=Portfolio%20inquiry`,
   linkedin: "https://www.linkedin.com/in/anas-waleed-tahir-9a5b78214/",
   github: "https://github.com/anaswaleedtahir",
   resume: "/anas-waleed-tahir-resume.pdf",
