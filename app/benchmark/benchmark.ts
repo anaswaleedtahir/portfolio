@@ -201,9 +201,18 @@ export function trialMarks({ results }: Question, run: RunId): TrialMark[] {
   });
 }
 
-export const improvedCount = questions.filter((question) =>
+const indexesOf = (matches: (question: Question) => boolean) =>
+  questions.flatMap((question, index) => (matches(question) ? [index] : []));
+
+export const improvedIndexes = indexesOf((question) =>
   trialMarks(question, "withTool").includes("fixed"),
-).length;
+);
+export const improvedCount = improvedIndexes.length;
+
+/** Questions whose results differ between the two runs, for better or worse. */
+export const changedIndexes = indexesOf(({ results }) =>
+  results.alone.some((passed, trial) => passed !== results.withTool[trial]),
+);
 
 export const kinds = (Object.keys(kindNames) as Kind[]).map((id) => ({
   id,
