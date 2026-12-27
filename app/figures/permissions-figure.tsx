@@ -47,6 +47,7 @@ export function PermissionsFigure() {
           { swatch: otherOrganizationStyle, label: "Other organizations" },
         ]}
       />
+      <p className="mt-2 text-muted">This is an illustration, not real records.</p>
     </>
   );
 }
