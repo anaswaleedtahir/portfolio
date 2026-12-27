@@ -8,11 +8,21 @@ import {
   passedInRun,
   questions,
   runDate,
+  runNames,
   trialsPerQuestion,
   trialsPerRun,
+  type RunId,
 } from "./benchmark/benchmark";
 import { Scoreboard } from "./benchmark/scoreboard";
-import { education, jobs, links, projects, solvedProblems, type SolvedProblem } from "./content";
+import {
+  education,
+  jobs,
+  leadProject,
+  links,
+  projects,
+  solvedProblems,
+  type SolvedProblem,
+} from "./content";
 import { LoginFigure } from "./figures/login-figure";
 import { PermissionsFigure } from "./figures/permissions-figure";
 import { PoolingFigure } from "./figures/pooling-figure";
@@ -134,7 +144,8 @@ function Projects() {
   return (
     <section className="pt-section">
       <h2 className="text-section">Projects</h2>
-      <ul className="mt-[22px]">
+      <LeadProject />
+      <ul>
         {projects.map(({ name, body, link }) => (
           <li
             className="grid gap-x-10 gap-y-1 border-t border-line py-[18px] md:grid-cols-[200px_1fr_auto] md:items-baseline"
@@ -150,6 +161,39 @@ function Projects() {
         ))}
       </ul>
     </section>
+  );
+}
+
+function LeadProject() {
+  return (
+    <div className="mt-[22px] grid gap-x-14 gap-y-6 border-t border-line py-[clamp(26px,3.4vw,44px)] md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <h3 className="text-closing">{leadProject.name}</h3>
+        <p className="mt-2.5 max-w-[56ch] text-lead">{leadProject.body}</p>
+        <div className="mt-2 flex flex-wrap gap-x-7">
+          {leadProject.links.map(({ label, href }) => (
+            <Link className="inline-flex min-h-11 items-center text-link" href={href} key={label}>
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <dl className="flex flex-wrap gap-x-9 gap-y-3">
+        <LeadScore className="text-muted" run="alone" />
+        <LeadScore run="withTool" />
+      </dl>
+    </div>
+  );
+}
+
+function LeadScore({ run, className }: { run: RunId; className?: string }) {
+  return (
+    <div className={className}>
+      <dt className="text-label">{runNames[run]}</dt>
+      <dd className="font-head font-semibold whitespace-nowrap tabular-nums">
+        <span className="text-section">{passedInRun(run)}</span> of {trialsPerRun}
+      </dd>
+    </div>
   );
 }
 

@@ -1,4 +1,5 @@
 import { numberWord } from "./number-word";
+import { article } from "./writing/does-my-search-tool-help/article";
 
 export const links = {
   email: "mailto:anaswaleedtahir@gmail.com?subject=Portfolio%20inquiry",
@@ -36,12 +37,22 @@ export const solvedProblems: readonly SolvedProblem[] = [
   },
 ];
 
-export const projects = [
-  {
-    name: "Supabase Docs MCP",
-    body: "The search tool in the benchmark above. A second tool, for signed-in users, reads only their own deploy records. Built with TypeScript, PostgreSQL and pgvector.",
-    link: { label: "Source code", href: links.searchTool },
-  },
+type ProjectLink = { label: string; href: string };
+
+/** The tool that the benchmark scores. Its score comes from the benchmark data. */
+export const leadProject: { name: string; body: string; links: readonly ProjectLink[] } = {
+  name: "Supabase Docs MCP",
+  body: "The search tool in the benchmark above. A second tool, for signed-in users, reads only their own deploy records. Built with TypeScript, PostgreSQL and pgvector.",
+  links: [
+    { label: "Read how I tested it", href: article.path },
+    { label: "Source code", href: links.searchTool },
+    { label: "Full method", href: links.method },
+  ],
+};
+
+export type Project = { name: string; body: string; link: ProjectLink };
+
+export const projects: readonly Project[] = [
   {
     name: "Kosmos",
     body: "A shop backend I'm using to learn microservices. Four FastAPI services, a database each, and events over Pub/Sub.",
@@ -57,7 +68,7 @@ export const projects = [
     body: "A property marketplace in Django, with live messaging between users.",
     link: { label: "Source code", href: "https://github.com/anaswaleedtahir/strata" },
   },
-] as const;
+];
 
 /** A calendar month. `month` runs from 1 to 12. */
 export type Month = { year: number; month: number };
