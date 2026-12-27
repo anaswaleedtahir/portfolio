@@ -88,21 +88,21 @@ export const jobs: readonly Job[] = [
     company: "Joblogic",
     title: "Software Automation Engineer",
     start: { year: 2026, month: 11 },
-    body: "Automations and integrations for a UK field service platform, with FastAPI, Vue.js and Azure.",
+    body: "I joined the automations and integrations team at a UK field service platform. The stack is FastAPI and Vue.js on Azure, with PostgreSQL and Cosmos DB.",
   },
   {
     company: "Devsinc",
     title: "Full Stack AI Software Engineer",
     start: { year: 2025, month: 4 },
     end: { year: 2026, month: 10 },
-    body: `Full-stack and AI features for LifeHub Education, and the ${numberWord(solvedProblems.length)} fixes above.`,
+    body: `I built AI features and backend services for US and EU clients, from design to deployment. For LifeHub Education I delivered the Django backend and Next.js frontend, and the ${numberWord(solvedProblems.length)} fixes above.`,
   },
   {
     company: "Techtics.AI",
     title: "Software Engineer Intern",
     start: { year: 2025, month: 2 },
     end: { year: 2025, month: 4 },
-    body: "A tool that compares Whisper, Gemini and AssemblyAI transcription.",
+    body: "I built an internal tool that compared Whisper, Gemini and AssemblyAI on cost and accuracy. It was used to choose the production model.",
   },
 ];
 
