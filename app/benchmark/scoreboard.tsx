@@ -1,9 +1,12 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Button } from "../button";
 import {
+  changedIndexes,
   describeQuestion,
   exampleIndex,
+  improvedIndexes,
   kinds,
   passedInRun,
   questions,
@@ -33,53 +36,83 @@ const kindColumns = {
   "--kinds": kinds.map(({ count }) => `${count}fr`).join(" "),
 } as CSSProperties;
 
-const wrap = (index: number) => (index + questions.length) % questions.length;
+type Board = {
+  selected: number;
+  /** Dims the questions that did not change, and steps over them. */
+  changedOnly: boolean;
+  /**
+   * Focusing a cell already reads out its result, so only the buttons outside the
+   * board, which keep focus where it is, need the live region.
+   */
+  announced: boolean;
+};
 
-function targetOfKey(key: string, current: number) {
+const allIndexes = questions.map((_, index) => index);
+const isChanged = (index: number) => changedIndexes.includes(index);
+
+/** The questions that Previous, Next and the keys move through. Always holds the selected one. */
+const steppableIndexes = ({ changedOnly }: Board) => (changedOnly ? changedIndexes : allIndexes);
+
+function neighbour(board: Board, by: 1 | -1) {
+  const steppable = steppableIndexes(board);
+  const position = steppable.indexOf(board.selected) + by;
+  return steppable[(position + steppable.length) % steppable.length];
+}
+
+/** Picking a dimmed question shows the whole board again. */
+const pick = (board: Board, index: number): Board => ({
+  selected: index,
+  changedOnly: board.changedOnly && isChanged(index),
+  announced: false,
+});
+
+function toggleChangedOnly({ selected, changedOnly }: Board): Board {
+  const next = changedOnly || isChanged(selected) ? selected : changedIndexes[0];
+  return { selected: next, changedOnly: !changedOnly, announced: next !== selected };
+}
+
+function targetOfKey(key: string, board: Board) {
   switch (key) {
     case "ArrowLeft":
     case "ArrowUp":
-      return wrap(current - 1);
+      return neighbour(board, -1);
     case "ArrowRight":
     case "ArrowDown":
-      return wrap(current + 1);
+      return neighbour(board, 1);
     case "Home":
-      return 0;
+      return steppableIndexes(board)[0];
     case "End":
-      return questions.length - 1;
+      return steppableIndexes(board).at(-1);
   }
 }
 
 export function Scoreboard() {
-  const [selected, setSelected] = useState(exampleIndex);
-  // Focusing a cell already reads out its result, so only Previous and Next,
-  // which keep focus where it is, need the live region.
-  const [stepped, setStepped] = useState(false);
+  const [board, setBoard] = useState<Board>({
+    selected: exampleIndex,
+    changedOnly: false,
+    announced: false,
+  });
   const bank = useRef<HTMLDivElement>(null);
+  const { selected, changedOnly, announced } = board;
   const question = questions[selected];
-
-  function select(index: number) {
-    setSelected(index);
-    setStepped(false);
-  }
+  const steppable = steppableIndexes(board);
 
   function step(by: 1 | -1) {
-    setSelected((current) => wrap(current + by));
-    setStepped(true);
+    setBoard((current) => ({ ...current, selected: neighbour(current, by), announced: true }));
   }
 
   function onBankKeyDown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const target = targetOfKey(event.key, selected);
+    const target = targetOfKey(event.key, board);
     if (target === undefined) return;
     event.preventDefault();
-    select(target);
+    setBoard(pick(board, target));
     bank.current?.querySelectorAll("button")[target].focus();
   }
 
   return (
     <>
-      <div className="relative grid gap-[18px] pt-[30px] [--trial:14px] sm:[--trial:clamp(13px,1.9vw,22px)]">
+      <div className="relative grid gap-[18px] sm:pt-[30px] [--trial:14px] sm:[--trial:clamp(13px,1.9vw,22px)]">
         <div className="grid gap-1 sm:contents">
           <RunTotal className="sm:top-0" phoneName="Top: Claude alone" run="alone" />
           <RunTotal
@@ -101,9 +134,10 @@ export function Scoreboard() {
               {questions.map((item, index) =>
                 item.kind === id ? (
                   <QuestionButton
+                    dimmed={changedOnly && !isChanged(index)}
                     index={index}
                     key={item.id}
-                    onSelect={() => select(index)}
+                    onSelect={() => setBoard((current) => pick(current, index))}
                     question={item}
                     selected={index === selected}
                   />
@@ -120,23 +154,28 @@ export function Scoreboard() {
             <span key={id}>{name}</span>
           ))}
         </div>
-        <ul className="flex flex-wrap gap-x-[22px] gap-y-1.5 text-label text-muted">
-          {legend.map(({ mark, label }) => (
-            <li className="flex items-center gap-2" key={mark}>
-              <span className={`h-3 w-[18px] ${markStyles[mark]}`} />
-              {label}
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3.5">
+          <ul className="flex flex-wrap gap-x-[22px] gap-y-1.5 text-label text-muted">
+            {legend.map(({ mark, label }) => (
+              <li className="flex items-center gap-2" key={mark}>
+                <span className={`h-3 w-[18px] ${markStyles[mark]}`} />
+                {label}
+              </li>
+            ))}
+          </ul>
+          <Button onClick={() => setBoard(toggleChangedOnly)} pressed={changedOnly}>
+            Show the {changedIndexes.length} that changed
+          </Button>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-x-10 gap-y-4 border-t border-line pt-5 lg:min-h-[190px] lg:grid-cols-2">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <StepButton label="Previous" onClick={() => step(-1)} />
-            <StepButton label="Next question" onClick={() => step(1)} />
+            <Button onClick={() => step(-1)}>Previous</Button>
+            <Button onClick={() => step(1)}>Next question</Button>
             <span className="whitespace-nowrap text-muted tabular-nums">
-              {selected + 1} of {questions.length}
+              {steppable.indexOf(selected) + 1} of {steppable.length}
             </span>
           </div>
           <p className="mt-4 min-h-[5lh] max-w-[30ch] font-head text-question font-medium wrap-break-word">
@@ -148,7 +187,7 @@ export function Scoreboard() {
           <RunResult question={question} run="withTool" />
         </dl>
         <p className="sr-only" role="status">
-          {stepped ? describeQuestion(selected) : null}
+          {announced ? describeQuestion(selected) : null}
         </p>
       </div>
     </>
@@ -177,52 +216,52 @@ type QuestionButtonProps = {
   question: Question;
   index: number;
   selected: boolean;
+  dimmed: boolean;
   onSelect: () => void;
 };
 
-function QuestionButton({ question, index, selected, onSelect }: QuestionButtonProps) {
+function QuestionButton({ question, index, selected, dimmed, onSelect }: QuestionButtonProps) {
   return (
     <button
       aria-label={describeQuestion(index)}
       aria-pressed={selected}
-      className="group relative grid gap-2.5 rounded-focus px-0.5 py-[5px] focus-visible:z-10 max-sm:aria-pressed:bg-surface max-sm:aria-pressed:inset-ring-2 max-sm:aria-pressed:inset-ring-ink sm:gap-[54px] sm:py-1.5 sm:focus-visible:outline-none"
+      className={`group relative grid gap-2.5 rounded-focus px-0.5 py-[5px] focus-visible:z-10 motion-safe:transition-opacity motion-safe:duration-160 max-sm:hover:inset-ring-2 max-sm:hover:inset-ring-muted max-sm:aria-pressed:bg-surface max-sm:aria-pressed:inset-ring-2 max-sm:aria-pressed:inset-ring-ink sm:gap-[54px] sm:py-1.5 sm:focus-visible:outline-none ${
+        dimmed ? "opacity-20 hover:opacity-60" : ""
+      }`}
       onClick={onSelect}
       tabIndex={selected ? 0 : -1}
       type="button"
     >
-      <Trials delay={index} marks={trialMarks(question, "alone")} />
-      <Trials delay={index + questions.length} marks={trialMarks(question, "withTool")} />
+      <Trials index={index} marks={trialMarks(question, "alone")} />
+      <Trials index={index} marks={trialMarks(question, "withTool")} />
     </button>
   );
 }
 
-/** Three stacked trials. `delay` is the cell's place in the opening sweep. */
-function Trials({ marks, delay }: { marks: TrialMark[]; delay: number }) {
+/** The ordinary results sweep in from the left. The fixed ones land last, one by one. */
+const sweepDelay = (index: number) => index * 8;
+const fixDelay = (index: number) => 420 + improvedIndexes.indexOf(index) * 70;
+
+/** Three stacked trials of one question in one run. */
+function Trials({ marks, index }: { marks: TrialMark[]; index: number }) {
+  const landsLast = marks.includes("fixed");
+
   return (
     <span
-      className="grid gap-[3px] rounded-focus motion-safe:animate-land sm:group-aria-pressed:outline-2 sm:group-aria-pressed:outline-offset-1 sm:group-focus-visible:outline-4"
-      style={{ animationDelay: `${delay * 5}ms` }}
+      className={`grid gap-[3px] rounded-focus sm:group-hover:outline-2 sm:group-hover:outline-offset-1 sm:group-hover:outline-muted sm:group-aria-pressed:outline-2 sm:group-aria-pressed:outline-offset-1 sm:group-aria-pressed:outline-ink sm:group-focus-visible:outline-4 ${
+        landsLast ? "" : "motion-safe:animate-land"
+      }`}
+      style={landsLast ? undefined : { animationDelay: `${sweepDelay(index)}ms` }}
     >
       {marks.map((mark, trial) => (
         <span
           className={`h-(--trial) ${markStyles[mark]} ${
             mark === "failed" ? "" : "first:rounded-tr-cell last:rounded-bl-cell"
-          }`}
+          } ${landsLast ? "motion-safe:animate-fix" : ""}`}
           key={trial}
+          style={landsLast ? { animationDelay: `${fixDelay(index)}ms` } : undefined}
         />
       ))}
     </span>
-  );
-}
-
-function StepButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      className="min-h-11 rounded-tr-bar rounded-bl-bar border-[1.5px] border-ink px-4 whitespace-nowrap hover:bg-ink hover:text-ground"
-      onClick={onClick}
-      type="button"
-    >
-      {label}
-    </button>
   );
 }

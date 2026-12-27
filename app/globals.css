@@ -47,11 +47,24 @@
   --radius-cell: 9px;
   --radius-bar: 14px;
 
-  --animate-land: land 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-land: land 0.28s var(--ease-out) both;
+  --animate-fix: fix 0.32s var(--ease-out) both;
 
   @keyframes land {
     from {
       clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @keyframes fix {
+    0% {
+      background: var(--color-ink);
+      clip-path: inset(0 100% 0 0);
+    }
+    45% {
+      background: var(--color-ink);
     }
   }
 }
