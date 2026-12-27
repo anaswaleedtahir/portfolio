@@ -1,6 +1,7 @@
 # Design
 
-One black page with a benchmark scoreboard at the top. There is no light theme.
+A black homepage with a benchmark scoreboard at the top, and one article about that benchmark.
+There is no light theme.
 Tokens live in `@theme` in `app/globals.css`. Tailwind's default colours, fonts, text sizes,
 breakpoints and radii are switched off, so only these tokens work in markup.
 
@@ -32,8 +33,8 @@ generated images, which cannot read CSS variables. Change both together.
 | `display` | 34 to 64px | Page headline |
 | `section` | 30 to 50px | Section headings |
 | `closing` | 28 to 46px | Footer heading |
-| `subject` | 23 to 31px | Solved problems |
-| `question` | 21 to 28px | Selected question, run totals |
+| `subject` | 23 to 31px | Solved problems, article headings |
+| `question` | 21 to 28px | Selected question, run totals, quoted question |
 | `item` | 24px | Projects and jobs |
 | `lead`, `body`, `note`, `label` | 18, 17, 16, 15px | Intro, text, notes and figures, small labels |
 
@@ -44,6 +45,8 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 - `shell` centres content at 1200px with a `gutter` of 18 to 56px. Sections are `section` apart.
 - `xs` (481px) shows the name in the header, `sm` (641px) puts the board on one row, `md` (700px)
   sets work and projects side by side, `lg` (900px) does the same for the intro and question.
+- `app/layout.tsx` puts the same header and footer on every page. Header links to homepage sections
+  start with `/#`, so they work from any page.
 - Buttons are 44px high. Links in text are underlined, and the underline thickens on hover.
 
 ## Logo
@@ -63,10 +66,19 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 - Totals, fixed marks and result sentences come from the data in `app/benchmark/benchmark.ts`.
 - The cells sweep in once on load, and not at all with reduced motion.
 
+## Article
+
+- The title uses `display`, with the answer in one `lead` sentence directly below it.
+- Each section is a row with a `line` divider: heading on the left and text on the right from `lg`,
+  stacked below that. Text is at most 66 characters wide.
+- Totals, counts, costs and the run date come from `app/benchmark/benchmark.ts`.
+
 ## Figures
 
 - Flat shapes with no shadows. Bars, boxes and buttons use a 14px corner (`rounded-*-bar`). The
   current job's bar has a square end because it has not finished.
+- The article's figure has no green, because the change it shows was not kept. The version I kept is
+  a `mark` fill and the one I tried is an `ink` outline.
 - Other organizations' records are outlined, so they differ from filled ones by shape too.
 - Each figure has a text alternative, and its legend is real text. The timeline is hidden from
   screen readers because each job states its dates.

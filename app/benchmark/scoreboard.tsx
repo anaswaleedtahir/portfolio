@@ -3,10 +3,10 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import {
   describeQuestion,
+  exampleIndex,
   kinds,
   passedInRun,
   questions,
-  resultSentence,
   runNames,
   trialMarks,
   trialsPerRun,
@@ -14,8 +14,7 @@ import {
   type RunId,
   type TrialMark,
 } from "./benchmark";
-
-const firstQuestion = questions.findIndex(({ id }) => id === "npmrc-ignored");
+import { RunResult } from "./run-result";
 
 const markStyles: Record<TrialMark, string> = {
   passed: "bg-mark",
@@ -47,7 +46,7 @@ function targetOfKey(key: string, current: number) {
 }
 
 export function Scoreboard() {
-  const [selected, setSelected] = useState(firstQuestion);
+  const [selected, setSelected] = useState(exampleIndex);
   // Focusing a cell already reads out its result, so only Previous and Next,
   // which keep focus where it is, need the live region.
   const [stepped, setStepped] = useState(false);
@@ -216,19 +215,5 @@ function StepButton({ label, onClick }: { label: string; onClick: () => void }) 
     >
       {label}
     </button>
-  );
-}
-
-function RunResult({ question, run }: { question: Question; run: RunId }) {
-  const quote = question.quotes?.[run];
-
-  return (
-    <div>
-      <dt className="text-label text-muted">{runNames[run]}</dt>
-      <dd>
-        {resultSentence(question, run)}
-        {quote ? ` "${quote}"` : null}
-      </dd>
-    </div>
   );
 }
