@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { links } from "./content";
+import { emailAddress, links } from "./content";
+import { CopyEmail } from "./copy-email";
 import { identity } from "./identity/identity";
 import { Logo } from "./identity/logo";
 import { article } from "./writing/does-my-search-tool-help/article";
@@ -38,13 +39,18 @@ function NavLink({ href, children }: { href: string; children: string }) {
 export function Footer() {
   return (
     <footer className="mt-section border-t border-line" id="contact">
-      <div className="shell grid gap-[18px] py-[clamp(34px,5vw,60px)] md:grid-cols-[1fr_auto] md:items-end">
-        <h2 className="text-closing">Have a system that needs checking?</h2>
-        <div className="flex flex-wrap gap-x-7 gap-y-2 text-lead">
-          <FooterLink href={links.email}>Email me</FooterLink>
-          <FooterLink href={links.linkedin}>LinkedIn</FooterLink>
-          <FooterLink href={links.github}>GitHub</FooterLink>
-          <FooterLink href={links.resume}>Résumé</FooterLink>
+      <div className="shell grid gap-x-14 gap-y-[18px] py-[clamp(34px,5vw,60px)] text-lead md:grid-cols-[1fr_22rem]">
+        <h2 className="text-closing">Get in touch</h2>
+        <div className="grid gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <FooterLink href={links.email}>{emailAddress}</FooterLink>
+            <CopyEmail address={emailAddress} />
+          </div>
+          <div className="flex flex-wrap gap-x-7 gap-y-2">
+            <FooterLink href={links.linkedin}>LinkedIn</FooterLink>
+            <FooterLink href={links.github}>GitHub</FooterLink>
+            <FooterLink href={links.resume}>Résumé</FooterLink>
+          </div>
         </div>
       </div>
     </footer>
