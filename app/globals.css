@@ -52,7 +52,7 @@
   --animate-land: land 0.28s var(--ease-out) both;
   --animate-fix: fix 0.32s var(--ease-out) both;
 
-  --animate-request: request 0.55s ease-in-out both;
+  --animate-request: request 1.1s ease-in-out both;
 
   @keyframes land {
     from {

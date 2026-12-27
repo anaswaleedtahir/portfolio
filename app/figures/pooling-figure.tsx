@@ -25,9 +25,9 @@ const toDatabase = ({ y }: Slot, databaseY: number) =>
 /** Instances running at each step of the loop. It opens at the peak, the clearest still picture. */
 const loop = [8, 8, 8, 6, 4, 2, 1, 2, 3, 4, 5, 6, 7];
 const peak = 0;
-/** A request takes 550ms, and the last of eight leaves 175ms after the first. */
-const stepMs = 800;
-const requestGapMs = 25;
+/** A request takes 1100ms, and the last of eight leaves 350ms after the first. */
+const stepMs = 1500;
+const requestGapMs = 50;
 
 /** The part between the two PgBouncer edges is hidden behind its box. */
 function requestRoute(index: number, pooled: boolean) {
