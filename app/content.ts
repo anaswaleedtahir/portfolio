@@ -4,6 +4,8 @@ export const links = {
   email: "mailto:anaswaleedtahir@gmail.com?subject=Portfolio%20inquiry",
   linkedin: "https://www.linkedin.com/in/anas-waleed-tahir-9a5b78214/",
   github: "https://github.com/anaswaleedtahir",
+  resume: "/anas-waleed-tahir-resume.pdf",
+  searchTool: "https://github.com/anaswaleedtahir/supabase-docs-mcp",
   method: "https://github.com/anaswaleedtahir/supabase-docs-mcp/blob/main/docs/evals.md",
 } as const;
 
@@ -38,7 +40,7 @@ export const projects = [
   {
     name: "Supabase Docs MCP",
     body: "The search tool in the benchmark above. It also answers questions about your own deploys, and the database decides which rows you can see. Built with TypeScript, PostgreSQL and pgvector.",
-    link: { label: "Source code", href: "https://github.com/anaswaleedtahir/supabase-docs-mcp" },
+    link: { label: "Source code", href: links.searchTool },
   },
   {
     name: "Kosmos",

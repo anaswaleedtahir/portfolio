@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import type { ComponentType } from "react";
 import {
   costPerQuestion,
@@ -13,9 +15,11 @@ import { LoginFigure } from "./figures/login-figure";
 import { PermissionsFigure } from "./figures/permissions-figure";
 import { PoolingFigure } from "./figures/pooling-figure";
 import { identity } from "./identity/identity";
-import { Logo } from "./identity/logo";
 import { numberWord } from "./number-word";
 import { Timeline } from "./timeline";
+import { article } from "./writing/does-my-search-tool-help/article";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const figures: Record<SolvedProblem["figure"], ComponentType> = {
   login: LoginFigure,
@@ -28,48 +32,13 @@ const capitalize = (word: string) => word[0].toUpperCase() + word.slice(1);
 export default function Home() {
   return (
     <>
-      <a
-        className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2 focus:bg-ink focus:px-4 focus:py-2.5 focus:text-ground"
-        href="#main"
-      >
-        Skip to main content
-      </a>
-      <Header />
-      <main className="outline-none" id="main" tabIndex={-1}>
-        <Benchmark />
-        <div className="shell">
-          <Work />
-          <Projects />
-          <Experience />
-        </div>
-      </main>
-      <Footer />
+      <Benchmark />
+      <div className="shell">
+        <Work />
+        <Projects />
+        <Experience />
+      </div>
     </>
-  );
-}
-
-function Header() {
-  return (
-    <header className="shell flex items-center gap-3 py-5">
-      <Logo size={32} />
-      <p className="font-semibold max-xs:sr-only">{identity.name}</p>
-      <nav aria-label="Page sections" className="ml-auto flex gap-[clamp(14px,2.4vw,28px)]">
-        <NavLink href="#work">Work</NavLink>
-        <NavLink href="#experience">Experience</NavLink>
-        <NavLink href="#contact">Contact</NavLink>
-      </nav>
-    </header>
-  );
-}
-
-function NavLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a
-      className="flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline"
-      href={href}
-    >
-      {children}
-    </a>
   );
 }
 
@@ -94,9 +63,9 @@ function Benchmark() {
           The gain comes from {improvedCount} of the {questions.length} questions. Cost per question
           doubled, from {costPerQuestion.alone} to {costPerQuestion.withTool}, and search has changed
           since this run on {runDate}.{" "}
-          <a className="text-link" href={links.method}>
-            Read the full method
-          </a>
+          <Link className="text-link" href={article.path}>
+            Read how I tested it
+          </Link>
         </p>
         <details className="mt-3.5 max-w-[78ch]">
           <summary className="min-h-11 cursor-pointer py-[9px] font-medium">
@@ -105,8 +74,8 @@ function Benchmark() {
           <p>
             An AI judge checked each answer against facts from the docs, and every required fact had
             to be there. {capitalize(numberWord(notCoveredCount))} questions have no answer in the
-            docs. For those, Claude had to say so and make nothing up. I also read 30 trials by hand,
-            and the judge agreed with me.
+            docs. For those, Claude had to say so and make nothing up. The judge&apos;s verdicts match a
+            hand reading of 30 trials.
           </p>
         </details>
       </div>
@@ -171,29 +140,9 @@ function Experience() {
       <h2 className="text-section">Experience</h2>
       <Timeline />
       <p className="mt-7 text-muted">{education}</p>
+      <a className="mt-2 inline-flex min-h-11 items-center text-link" href={links.resume}>
+        Download my résumé (PDF)
+      </a>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="mt-section border-t border-line" id="contact">
-      <div className="shell grid gap-[18px] py-[clamp(34px,5vw,60px)] md:grid-cols-[1fr_auto] md:items-end">
-        <h2 className="text-closing">Have a system that needs checking?</h2>
-        <div className="flex flex-wrap gap-x-7 gap-y-2 text-lead">
-          <FooterLink href={links.email}>Email me</FooterLink>
-          <FooterLink href={links.linkedin}>LinkedIn</FooterLink>
-          <FooterLink href={links.github}>GitHub</FooterLink>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-function FooterLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a className="inline-flex min-h-11 items-center text-link" href={href}>
-      {children}
-    </a>
   );
 }

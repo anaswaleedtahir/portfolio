@@ -181,6 +181,9 @@ export const questions: readonly Question[] = [
   },
 ];
 
+/** The question the board opens on, and the one the article walks through. */
+export const exampleIndex = questions.findIndex(({ id }) => id === "npmrc-ignored");
+
 const countPassed = (trials: Trials) => trials.filter(Boolean).length;
 
 export const trialsPerQuestion = allPass.length;

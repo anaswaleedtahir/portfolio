@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { Oxanium, Sofia_Sans } from "next/font/google";
 import { identityColors, identityMetadata } from "./identity/identity";
+import { Footer, Header } from "./site-frame";
 import "./globals.css";
 
 // No `weight`: both are variable fonts. Asking for fixed weights sometimes makes Google
@@ -31,7 +32,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       lang="en"
     >
-      <body>{children}</body>
+      <body>
+        <a
+          className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2 focus:bg-ink focus:px-4 focus:py-2.5 focus:text-ground"
+          href="#main"
+        >
+          Skip to main content
+        </a>
+        <Header />
+        <main className="outline-none" id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+      </body>
     </html>
   );
 }

@@ -17,7 +17,9 @@ export const identityColors = {
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 export const identityTitle = `${identity.name}, ${identity.role}`;
 const description = `${identity.name} is an ${identity.role} in ${identity.location}, who builds AI features and checks that they work.`;
