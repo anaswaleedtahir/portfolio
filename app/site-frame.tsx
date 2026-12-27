@@ -27,10 +27,7 @@ function NavLink({ href, children }: { href: string; children: string }) {
   const Anchor = href.startsWith("#") ? "a" : Link;
 
   return (
-    <Anchor
-      className="flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline"
-      href={href}
-    >
+    <Anchor className="flex min-h-11 items-center nav-link" href={href}>
       {children}
     </Anchor>
   );

@@ -225,7 +225,7 @@ function QuestionButton({ question, index, selected, dimmed, onSelect }: Questio
     <button
       aria-label={describeQuestion(index)}
       aria-pressed={selected}
-      className={`group relative grid gap-2.5 rounded-focus px-0.5 py-[5px] focus-visible:z-10 motion-safe:transition-opacity motion-safe:duration-160 max-sm:hover:inset-ring-2 max-sm:hover:inset-ring-muted max-sm:aria-pressed:bg-surface max-sm:aria-pressed:inset-ring-2 max-sm:aria-pressed:inset-ring-ink sm:gap-[54px] sm:py-1.5 sm:focus-visible:outline-none ${
+      className={`group relative grid gap-2.5 rounded-focus px-0.5 py-[5px] focus-visible:z-10 motion-safe:transition-opacity motion-safe:duration-(--duration-quick) motion-safe:ease-(--motion-ease) max-sm:hover:inset-ring-2 max-sm:hover:inset-ring-muted max-sm:aria-pressed:bg-surface max-sm:aria-pressed:inset-ring-2 max-sm:aria-pressed:inset-ring-ink sm:gap-[54px] sm:py-1.5 sm:focus-visible:outline-none ${
         dimmed ? "opacity-20 hover:opacity-60" : ""
       }`}
       onClick={onSelect}
@@ -240,7 +240,7 @@ function QuestionButton({ question, index, selected, dimmed, onSelect }: Questio
 
 /** The ordinary results sweep in from the left. The fixed ones land last, one by one. */
 const sweepDelay = (index: number) => index * 8;
-const fixDelay = (index: number) => 420 + improvedIndexes.indexOf(index) * 70;
+const fixDelay = (index: number) => 350 + improvedIndexes.indexOf(index) * 80;
 
 /** Three stacked trials of one question in one run. */
 function Trials({ marks, index }: { marks: TrialMark[]; index: number }) {

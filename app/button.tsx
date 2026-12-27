@@ -19,7 +19,7 @@ export function Button({ children, onClick, pressed, quiet, className = "" }: Bu
   return (
     <button
       aria-pressed={pressed}
-      className={`min-h-11 rounded-tr-bar rounded-bl-bar border-[1.5px] whitespace-nowrap ${
+      className={`t-press min-h-11 rounded-tr-bar rounded-bl-bar border-[1.5px] whitespace-nowrap ${
         quiet ? "border-mark px-3" : "border-ink px-4"
       } ${stateStyle(pressed)} ${className}`}
       onClick={onClick}

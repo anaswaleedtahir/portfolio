@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "./button";
 
-type Result = "copied" | "failed";
+type Result = { kind: "copied" } | { kind: "failed" };
 
-const messages: Record<Result, string> = {
+const messages: Record<Result["kind"], string> = {
   copied: "Email address copied.",
   failed: "Copying did not work. Select the address to copy it.",
 };
@@ -16,7 +16,7 @@ export function CopyEmail({ address }: { address: string }) {
   const [result, setResult] = useState<Result>();
 
   useEffect(() => {
-    if (result !== "copied") return;
+    if (result?.kind !== "copied") return;
     const timer = setTimeout(() => setResult(undefined), copiedShownMs);
     return () => clearTimeout(timer);
   }, [result]);
@@ -24,23 +24,30 @@ export function CopyEmail({ address }: { address: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(address);
-      setResult("copied");
+      setResult({ kind: "copied" });
     } catch {
-      setResult("failed");
+      setResult({ kind: "failed" });
     }
   }
+
+  const copied = result?.kind === "copied";
 
   return (
     <>
       <Button className="min-w-24" onClick={copy}>
-        {result === "copied" ? "Copied" : "Copy"}
+        <span
+          className={copied ? "inline-block motion-safe:animate-swap" : "inline-block"}
+          key={copied ? "copied" : "copy"}
+        >
+          {copied ? "Copied" : "Copy"}
+        </span>
         <span className="sr-only"> email address</span>
       </Button>
       <p
-        className={result === "failed" ? "basis-full text-note text-muted" : "sr-only"}
+        className={result?.kind === "failed" ? "basis-full text-note text-muted" : "sr-only"}
         role="status"
       >
-        {result ? messages[result] : null}
+        {result ? messages[result.kind] : null}
       </p>
     </>
   );

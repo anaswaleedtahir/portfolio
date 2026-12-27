@@ -95,9 +95,9 @@ export function LogoPuzzle({ children }: { children: ReactNode }) {
             <button
               aria-disabled={!movable}
               aria-label={`Tile ${tile + 1}, ${placeName(cell)}`}
-              className={`absolute top-0 left-0 size-16 bg-ground inset-ring ease-out focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ground motion-safe:transition-[transform,box-shadow] motion-safe:duration-170 ${
-                complete ? "inset-ring-transparent" : "inset-ring-mark"
-              } ${movable ? "" : "cursor-default"}`}
+              className={`group absolute top-0 left-0 size-16 bg-ground focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ground motion-safe:transition-transform motion-safe:duration-(--duration-quick) motion-safe:ease-(--motion-ease) ${
+                movable ? "" : "cursor-default"
+              }`}
               key={tile}
               onClick={() => move(tile)}
               style={{
@@ -106,9 +106,15 @@ export function LogoPuzzle({ children }: { children: ReactNode }) {
               tabIndex={movable ? 0 : -1}
               type="button"
             >
+              <span
+                aria-hidden="true"
+                className={`t-tile-border pointer-events-none absolute inset-0 border border-mark ${
+                  complete ? "opacity-0" : movable ? "group-hover:border-muted" : ""
+                }`}
+              />
               <svg
                 aria-hidden="true"
-                className="block size-full fill-current"
+                className="relative block size-full fill-current"
                 viewBox={`${columnOf(tile) * cellSize} ${rowOf(tile) * cellSize} ${cellSize} ${cellSize}`}
               >
                 {logoPaths.map((path) => (
@@ -125,7 +131,11 @@ export function LogoPuzzle({ children }: { children: ReactNode }) {
         {hint(game)}
       </p>
       <div className="mt-3 min-h-11">
-        {isStuck(game) ? <Button onClick={solve}>Solve it</Button> : null}
+        {isStuck(game) ? (
+          <Button className="motion-safe:animate-enter" onClick={solve}>
+            Solve it
+          </Button>
+        ) : null}
       </div>
       <p className="sr-only" role="status">
         {lastMove}

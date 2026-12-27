@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "../button";
 
 const maxInstances = 8;
@@ -48,7 +48,18 @@ const describe = (pooled: boolean) =>
     : `Without PgBouncer, ${maxInstances} Cloud Run instances open ${connectionCount(maxInstances, false)} connections to PostgreSQL.`;
 
 const layer = (shown: boolean) =>
-  `motion-safe:transition-opacity motion-safe:duration-250 ${shown ? "" : "opacity-0"}`;
+  `motion-safe:transition-opacity motion-safe:duration-(--duration-fast) motion-safe:ease-(--motion-ease) ${shown ? "" : "opacity-0"}`;
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+const getReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
+const getServerReducedMotion = () => false;
 
 /** Instances start and stop in a loop while the drawing is on screen. */
 export function PoolingFigure() {
@@ -57,8 +68,13 @@ export function PoolingFigure() {
   const [onScreen, setOnScreen] = useState(false);
   const [step, setStep] = useState(peak);
   const drawing = useRef<HTMLDivElement>(null);
-  const playing = onScreen && !paused;
-  const instances = loop[step];
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getServerReducedMotion,
+  );
+  const playing = onScreen && !paused && !reducedMotion;
+  const instances = loop[reducedMotion ? peak : step];
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
@@ -68,13 +84,12 @@ export function PoolingFigure() {
 
   useEffect(() => {
     if (!playing) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = setInterval(() => {
       if (document.hidden) return;
-      setStep((current) => (calm.matches ? peak : (current + 1) % loop.length));
+      setStep((current) => (current + 1) % loop.length);
     }, stepMs);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, pooled]);
 
   return (
     <>
@@ -119,7 +134,7 @@ export function PoolingFigure() {
             ))}
           </g>
           {playing ? (
-            <g className="motion-reduce:hidden" key={step}>
+            <g key={`${step}-${pooled}`}>
               {slots.slice(0, instances).map((slot, index) => (
                 <path
                   className="animate-request stroke-ink [stroke-dasharray:7_107]"
@@ -139,7 +154,7 @@ export function PoolingFigure() {
             </text>
           </g>
           <path
-            className={`fill-ground ${pooled ? "stroke-mark" : "stroke-ink"}`}
+            className={`fill-ground motion-safe:transition-[stroke] motion-safe:duration-(--duration-fast) motion-safe:ease-(--motion-ease) ${pooled ? "stroke-mark" : "stroke-ink"}`}
             d="M322 56h120a16 16 0 0 1 16 16v62H322z"
             strokeWidth="3"
           />
