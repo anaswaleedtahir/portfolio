@@ -43,7 +43,7 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 ## Layout
 
 - `shell` centres content at 1200px with a `gutter` of 18 to 56px. Sections are `section` apart.
-- `xs` (481px) shows the name in the header, `sm` (641px) puts the board on one row, `md` (700px)
+- `xs` (481px) shows the name in the header, `sm` (656px) puts the board on one row, `md` (700px)
   sets work and projects side by side, `lg` (900px) does the same for the intro and question.
 - `app/layout.tsx` puts the same header and footer on every page. Header links to homepage sections
   start with `/#`, so they work from any page.
@@ -61,9 +61,13 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 - A column is one question: three trials alone above three with the tool. Phones show two banks of 12.
 - Trials are bars, 14px high on phones and 13 to 22px above that. The first has a 9px top-right
   corner (`rounded-tr-cell`), the last a 9px bottom-left corner (`rounded-bl-cell`).
-- Passed is a `mark` fill. Fixed is a `gain` fill. Failed is a square-cornered `ink` outline with a
+- Passed is a `mark` fill. Passed only with the tool is a `gain` fill. Failed is a square-cornered `ink` outline with a
   cross (`mark-failed`), so it does not rely on colour.
 - Totals, fixed marks and result sentences come from the data in `app/benchmark/benchmark.ts`.
+- Each kind of question is one group. Groups share a column width, with a 6px gap between them.
+- From `sm` the selected question has an outline round each of its two stacks, so it never crosses
+  the run totals. On phones one outline holds both stacks and shows they are a pair.
+- Previous and Next sit above the question, so they stay still when its length changes.
 - The cells sweep in once on load, and not at all with reduced motion.
 
 ## Article
@@ -72,6 +76,12 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 - Each section is a row with a `line` divider: heading on the left and text on the right from `lg`,
   stacked below that. Text is at most 66 characters wide.
 - Totals, counts, costs and the run date come from `app/benchmark/benchmark.ts`.
+
+## Generated images
+
+- Each page has a `share.png` route that draws its headline with `app/og/share-image.tsx`. Keep the
+  `.png` in the route, because Vercel sends a file without an extension as a download.
+- `app/apple-icon.png` is a 180px render of the logo on `ground`.
 
 ## Figures
 
