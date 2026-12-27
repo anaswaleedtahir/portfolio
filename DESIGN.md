@@ -58,7 +58,8 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 
 ## Motion
 
-- Motion shows a result, a state or a route. No loops and no scroll reveals.
+- Motion shows a result, a state or a route. No scroll reveals. Only the PgBouncer figure loops.
+- A loop runs only while it is on screen, and selecting the drawing pauses it.
 - Animate transform, opacity, clip-path, colour or stroke offset, never layout.
 - Every animation and transition is `motion-safe`, its duration too. With reduced motion each state is
   reached at once.
@@ -111,23 +112,25 @@ Use sentence case and no wide tracking. Scores use tabular numerals.
 - Flat shapes with no shadows. Bars, boxes and buttons use a 14px corner (`rounded-*-bar`).
 - Label a shape directly when the label fits. Use a legend only when it does not.
 - Say on the page when a figure is an illustration.
-- The PgBouncer figure starts with it on and works without being touched. Off, connections are `ink`
-  lines straight into PostgreSQL. Instances that are not running are `line` outlines. A request is one
-  dash that travels the route once.
+- The PgBouncer figure plays by itself. Instances start and stop in a loop, and each running one sends
+  a dash down its route at every step. Its one button switches PgBouncer. Off, connections are `ink`
+  lines straight into PostgreSQL. Instances that are not running are `line` outlines. With reduced
+  motion it stays at the peak.
 - All jobs share one 14px timeline track, oldest on the left. Two jobs that share a month get half of
   it each. The current job has a square end because it has not finished. Company names sit above it
   from `lg`.
 - The article's figure has no green, because the change it shows was not kept. The version I kept is
   a `mark` fill and the one I tried is an `ink` outline.
 - Other organizations' records are outlined, so they differ from filled ones by shape too.
-- Each figure has a text alternative, and its legend is real text. Changes are announced. The timeline is hidden from
-  screen readers because each job states its dates.
+- Each figure has a text alternative, and its legend is real text. A switch announces its change, a
+  loop never does. The timeline is hidden from screen readers because each job states its dates.
 - Text inside a drawing scales with it, so it is set larger below `lg` to stay above 13px.
 
 ## Logo puzzle
 
 - The logo is a 4 by 4 map with one free cell, so it plays as a 15-puzzle. It is only on the 404 page,
-  below the heading and the link home.
+  in the middle of the screen, with the heading and the link home below it.
 - It opens in one fixed shuffled state, so the server and the browser draw the same puzzle.
-- The rules are in `app/puzzle/puzzle.ts`. Shuffling uses legal moves only, so it can always be solved.
+- The rules are in `app/puzzle/puzzle.ts`. The opening is eight legal moves away from whole. After
+  twice that many moves without solving it, a "Solve it" button appears.
 - Tile borders fade when the logo is whole.
