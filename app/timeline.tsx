@@ -7,19 +7,33 @@ const monthNames = [
 const monthIndex = ({ year, month }: Month) => year * 12 + month - 1;
 const monthLabel = ({ year, month }: Month) => `${monthNames[month - 1]} ${year}`;
 
-function periodLabel({ start, end }: Job) {
+export function periodLabel({ start, end }: Job) {
   if (!end) return `${monthLabel(start)} to now`;
   const from = start.year === end.year ? monthNames[start.month - 1] : monthLabel(start);
   return `${from} to ${monthLabel(end)}`;
 }
 
-/** Work history on one shared time axis. "Now" is the month the site was built. */
+const sameMonth = (a?: Month, b?: Month) => a && b && monthIndex(a) === monthIndex(b);
+
+/**
+ * Work history on one track, oldest first. "Now" is the month the site was built.
+ * Two jobs that share a month get half of it each.
+ */
 export function Timeline() {
   const today = new Date();
   const now: Month = { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1 };
-  const first = jobs.map(({ start }) => start).reduce((a, b) => (monthIndex(a) < monthIndex(b) ? a : b));
+  const oldestFirst = jobs.toReversed();
+  const first = oldestFirst[0].start;
   const span = monthIndex(now) + 1 - monthIndex(first);
   const percentAt = (month: number) => ((month - monthIndex(first)) / span) * 100;
+
+  const segments = oldestFirst.map(({ company, start, end }, index) => {
+    const sharesStart = sameMonth(oldestFirst[index - 1]?.end, start);
+    const sharesEnd = sameMonth(end, oldestFirst[index + 1]?.start);
+    const left = percentAt(monthIndex(start) + (sharesStart ? 0.5 : 0));
+    const right = percentAt(monthIndex(end ?? now) + (sharesEnd ? 0.5 : 1));
+    return { company, left, width: right - left, finished: end !== undefined };
+  });
 
   // Leave out a January that would run into the labels at either end.
   const yearStarts = Array.from({ length: now.year - first.year }, (_, index) => ({
@@ -30,30 +44,22 @@ export function Timeline() {
     .filter(({ left }) => left > 25 && left < 75);
 
   return (
-    <div className="mt-[26px] grid gap-[22px]">
-      <ol className="grid gap-[22px]">
-        {jobs.map((job) => {
-          const left = percentAt(monthIndex(job.start));
-          const right = percentAt(monthIndex(job.end ?? now) + 1);
-
-          return (
-            <li key={job.company}>
-              <h3 className="text-item">{job.company}</h3>
-              <p className="text-muted">
-                {job.title}, {periodLabel(job)}
-              </p>
-              <p className="mt-0.5 mb-2.5 max-w-[64ch]">{job.body}</p>
-              <div aria-hidden="true" className="relative h-[30px] bg-surface">
-                <div
-                  className={`absolute inset-y-0 bg-mark ${job.end ? "rounded-tr-bar" : ""}`}
-                  style={{ left: `${left}%`, width: `${right - left}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <div aria-hidden="true" className="relative h-[26px] text-label text-muted">
+    <div aria-hidden="true" className="mt-[22px] text-label text-muted">
+      <div className="relative h-3.5 bg-surface lg:mt-[46px]">
+        {segments.map(({ company, left, width, finished }) => (
+          <div
+            className="absolute inset-y-0"
+            key={company}
+            style={{ left: `${left}%`, width: `${width}%` }}
+          >
+            <span className="absolute bottom-full pb-1 text-ink max-lg:hidden">{company}</span>
+            <div
+              className={`h-full bg-mark ${finished ? "mr-[3px] rounded-tr-cell" : ""}`}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="relative mt-1 h-[26px]">
         <span className="absolute left-0">{monthLabel(first)}</span>
         {yearStarts.map(({ label, left }) => (
           <span className="absolute" key={label} style={{ left: `${left}%` }}>

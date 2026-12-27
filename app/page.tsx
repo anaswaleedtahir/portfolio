@@ -28,7 +28,7 @@ import { PermissionsFigure } from "./figures/permissions-figure";
 import { PoolingFigure } from "./figures/pooling-figure";
 import { identity } from "./identity/identity";
 import { numberWord } from "./number-word";
-import { Timeline } from "./timeline";
+import { periodLabel, Timeline } from "./timeline";
 import { article } from "./writing/does-my-search-tool-help/article";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -202,10 +202,27 @@ function Experience() {
     <section className="pt-section" id="experience">
       <h2 className="text-section">Experience</h2>
       <Timeline />
-      <p className="mt-7 text-muted">{education}</p>
-      <a className="mt-2 inline-flex min-h-11 items-center text-link" href={links.resume}>
-        Download my résumé (PDF)
-      </a>
+      <ol className="mt-3.5">
+        {jobs.map((job) => (
+          <li
+            className="grid gap-x-10 gap-y-1 border-t border-line py-[18px] md:grid-cols-[200px_1fr] md:items-baseline lg:grid-cols-[200px_250px_1fr]"
+            key={job.company}
+          >
+            <h3 className="text-item">{job.company}</h3>
+            <p>
+              {job.title}
+              <span className="block text-muted">{periodLabel(job)}</span>
+            </p>
+            <p className="max-w-[70ch] text-muted md:max-lg:col-start-2">{job.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-10 border-t border-line pt-2">
+        <p className="py-2 text-muted">{education}</p>
+        <a className="inline-flex min-h-11 items-center text-link" href={links.resume}>
+          Download my résumé (PDF)
+        </a>
+      </div>
     </section>
   );
 }
