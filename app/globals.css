@@ -52,6 +52,8 @@
   --animate-land: land 0.28s var(--ease-out) both;
   --animate-fix: fix 0.32s var(--ease-out) both;
 
+  --animate-request: request 0.55s ease-in-out both;
+
   @keyframes land {
     from {
       clip-path: inset(0 100% 0 0);
@@ -65,6 +67,16 @@
     }
     45% {
       background: var(--color-ink);
+    }
+  }
+
+  /* On a path 100 units long, a dash of 7 starts before it and ends past it. */
+  @keyframes request {
+    from {
+      stroke-dashoffset: 7;
+    }
+    to {
+      stroke-dashoffset: -100;
     }
   }
 }
