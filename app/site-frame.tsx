@@ -2,6 +2,7 @@ import Link from "next/link";
 import { links } from "./content";
 import { identity } from "./identity/identity";
 import { Logo } from "./identity/logo";
+import { article } from "./writing/does-my-search-tool-help/article";
 
 export function Header() {
   return (
@@ -10,8 +11,9 @@ export function Header() {
         <Logo size={32} />
         <span className="font-semibold max-xs:sr-only">{identity.name}</span>
       </Link>
-      <nav aria-label="Site sections" className="ml-auto flex gap-[clamp(14px,2.4vw,28px)]">
+      <nav aria-label="Site sections" className="ml-auto flex gap-[clamp(10px,3vw,28px)] max-xs:text-label">
         <NavLink href="/#work">Work</NavLink>
+        <NavLink href={article.path}>Writing</NavLink>
         <NavLink href="/#experience">Experience</NavLink>
         <NavLink href="#contact">Contact</NavLink>
       </nav>
@@ -20,13 +22,16 @@ export function Header() {
 }
 
 function NavLink({ href, children }: { href: string; children: string }) {
+  // On an unknown address, Next.js would prefetch the missing page for a "#" link.
+  const Anchor = href.startsWith("#") ? "a" : Link;
+
   return (
-    <a
+    <Anchor
       className="flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline"
       href={href}
     >
       {children}
-    </a>
+    </Anchor>
   );
 }
 
