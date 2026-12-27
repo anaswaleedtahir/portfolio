@@ -1,0 +1,97 @@
+import { numberWord } from "./number-word";
+
+export const links = {
+  email: "mailto:anaswaleedtahir@gmail.com?subject=Portfolio%20inquiry",
+  linkedin: "https://www.linkedin.com/in/anas-waleed-tahir-9a5b78214/",
+  github: "https://github.com/anaswaleedtahir",
+  method: "https://github.com/anaswaleedtahir/supabase-docs-mcp/blob/main/docs/evals.md",
+} as const;
+
+/** How far login latency fell, in percent of the time before. */
+export const loginLatencyDrop = { min: 30, max: 40 } as const;
+
+export type SolvedProblem = {
+  figure: "login" | "permissions" | "pooling";
+  title: string;
+  body: string;
+};
+
+export const solvedProblems: readonly SolvedProblem[] = [
+  {
+    figure: "login",
+    title: "Login waited for analytics",
+    body: `I moved analytics logging into background Celery tasks. Login API latency fell by ${loginLatencyDrop.min} to ${loginLatencyDrop.max}%.`,
+  },
+  {
+    figure: "permissions",
+    title: "AI answers had to respect permissions",
+    body: "LifeHub Education has 1,500+ users in 10+ organizations. I combined vector search with database queries so an answer uses only what your role and organization can see.",
+  },
+  {
+    figure: "pooling",
+    title: "Scaling up flooded the database",
+    body: "Each new Cloud Run instance opened its own PostgreSQL connections. I put PgBouncer in between, so instances share a small pool.",
+  },
+];
+
+export const projects = [
+  {
+    name: "Supabase Docs MCP",
+    body: "The search tool in the benchmark above. It also answers questions about your own deploys, and the database decides which rows you can see. Built with TypeScript, PostgreSQL and pgvector.",
+    link: { label: "Source code", href: "https://github.com/anaswaleedtahir/supabase-docs-mcp" },
+  },
+  {
+    name: "Kosmos",
+    body: "A shop backend I'm using to learn microservices. Four FastAPI services, a database each, and events over Pub/Sub.",
+    link: { label: "Source code", href: "https://github.com/anaswaleedtahir/kosmos" },
+  },
+  {
+    name: "Clip Insights",
+    body: "A Chrome extension and web app that answers questions about YouTube videos. Built by a team of five.",
+    link: { label: "Visit site", href: "https://clipinsights.org" },
+  },
+  {
+    name: "Strata",
+    body: "A property marketplace in Django, with live messaging between users.",
+    link: { label: "Source code", href: "https://github.com/anaswaleedtahir/strata" },
+  },
+] as const;
+
+/** A calendar month. `month` runs from 1 to 12. */
+export type Month = { year: number; month: number };
+
+export type Job = {
+  company: string;
+  title: string;
+  start: Month;
+  /** The last month worked. Left out for the current job. */
+  end?: Month;
+  body: string;
+};
+
+/** Newest first. */
+export const jobs: readonly Job[] = [
+  {
+    company: "Joblogic",
+    title: "Software Automation Engineer",
+    start: { year: 2026, month: 11 },
+    body: "Automations and integrations for a UK field service platform, with FastAPI, Vue.js and Azure.",
+  },
+  {
+    company: "Devsinc",
+    title: "Full Stack AI Software Engineer",
+    start: { year: 2025, month: 4 },
+    end: { year: 2026, month: 10 },
+    body: `Full-stack and AI features for LifeHub Education, and the ${numberWord(solvedProblems.length)} fixes above.`,
+  },
+  {
+    company: "Techtics.AI",
+    title: "Software Engineer Intern",
+    start: { year: 2025, month: 2 },
+    end: { year: 2025, month: 4 },
+    body: "A tool that compares Whisper, Gemini and AssemblyAI transcription.",
+  },
+];
+
+export const education =
+  "BS in Data Science, University of the Punjab, 2021 to 2025. ICPC regional finalist, 2025.";

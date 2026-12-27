@@ -1,46 +1,41 @@
 import type { Metadata } from "next";
 
 export const identity = {
-  displayName: "Anas",
-  fullName: "Anas Waleed Tahir",
-  role: "Backend & Platform Engineer",
+  name: "Anas Waleed Tahir",
+  role: "AI backend engineer",
+  headline: "I build AI features and check that they work.",
   location: "Lahore, Pakistan",
 } as const;
 
-// ponytail: CSS :root vars in globals.css mirror these hex values manually.
+// The browser theme colour and the generated images cannot read CSS variables.
+// Keep these equal to the tokens of the same name in globals.css.
 export const identityColors = {
-  paper: "#ebe7dc",
-  ink: "#192333",
-  accent: "#08b9e8",
+  ground: "#090a0b",
+  ink: "#f1f3f4",
+  muted: "#a0a6ac",
 } as const;
-
-export function inkRgba(alpha: number) {
-  return `rgba(25, 35, 51, ${alpha})`;
-}
-
-export const accentRgba42 = "rgba(8, 185, 232, 0.42)";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 
-const title = `${identity.fullName} — ${identity.role}`;
-const description = `${identity.fullName} is a ${identity.role} based in ${identity.location}.`;
+export const identityTitle = `${identity.name}, ${identity.role}`;
+const description = `${identity.name} is an ${identity.role} in ${identity.location}, who builds AI features and checks that they work.`;
 
 export const identityMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title,
+  title: identityTitle,
   description,
-  authors: [{ name: identity.fullName }],
-  creator: identity.fullName,
+  authors: [{ name: identity.name }],
+  creator: identity.name,
   openGraph: {
-    title,
+    title: identityTitle,
     description,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title,
+    title: identityTitle,
     description,
   },
 };
