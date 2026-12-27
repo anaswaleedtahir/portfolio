@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../button";
 import { logoPaths } from "../identity/logo";
 import {
-  advance,
   canSlide,
   columnOf,
   isSolved,
-  openingPuzzle,
+  isStuck,
+  openingGame,
   rowOf,
   side,
   slide,
-  startShuffle,
-  startSolve,
+  solveOneMove,
+  startSolving,
   tileForKey,
   tiles,
   type Game,
@@ -22,61 +22,70 @@ import {
 const cellSize = 100 / side;
 
 /** A long game is played back faster, so solving takes about two seconds at most. */
-const moveDelay = (running: NonNullable<Game["running"]>) =>
-  running.kind === "solve" ? Math.min(110, 2000 / running.moves) : 70;
+const moveDelay = (solvingMoves: number) => Math.min(110, 2000 / solvingMoves);
 
-function runToEnd(game: Game) {
+function solveAtOnce(game: Game) {
   let current = game;
-  while (current.running) current = advance(current);
+  while (current.solvingMoves) current = solveOneMove(current);
   return current;
+}
+
+function hint(game: Game) {
+  if (isSolved(game.puzzle)) return "The logo is whole again. The page is still missing.";
+  if (isStuck(game)) return "Keep going, or let it solve itself.";
+  return "The logo came apart too. Slide the tiles next to the gap to rebuild it.";
 }
 
 const placeName = (cell: number) => `row ${rowOf(cell) + 1}, column ${columnOf(cell) + 1}`;
 
-export function LogoPuzzle() {
-  const [game, setGame] = useState<Game>({ puzzle: openingPuzzle });
+/** `children` sits between the logo and the hint. */
+export function LogoPuzzle({ children }: { children: ReactNode }) {
+  const [game, setGame] = useState(openingGame);
   const [lastMove, setLastMove] = useState("");
   const board = useRef<HTMLDivElement>(null);
-  const { puzzle, running } = game;
+  const { puzzle, solvingMoves } = game;
   const complete = isSolved(puzzle);
 
   useEffect(() => {
-    if (!game.running) return;
-    const timer = setTimeout(() => setGame(advance(game)), moveDelay(game.running));
+    if (!game.solvingMoves) return;
+    const timer = setTimeout(() => setGame(solveOneMove(game)), moveDelay(game.solvingMoves));
     return () => clearTimeout(timer);
   }, [game]);
 
-  function start(begin: (current: Game) => Game) {
-    const next = begin(game);
+  function solve() {
+    const next = startSolving(game);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setGame(calm ? runToEnd(next) : next);
+    setGame(calm ? solveAtOnce(next) : next);
     setLastMove("");
+    // The button goes away when the logo is whole, so focus must not stay on it.
+    board.current?.focus();
   }
 
   function move(tile: number) {
-    if (running || !canSlide(puzzle, tile)) return;
-    const next = slide(puzzle, tile);
-    setGame({ puzzle: next });
-    setLastMove(`Tile ${tile + 1} moved to ${placeName(next.places[tile])}.`);
+    if (solvingMoves || !canSlide(puzzle, tile)) return;
+    const next = slide(game, tile);
+    setGame(next);
+    setLastMove(`Tile ${tile + 1} moved to ${placeName(next.puzzle.places[tile])}.`);
   }
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey || !event.key.startsWith("Arrow")) return;
     event.preventDefault();
     const tile = tileForKey(puzzle, event.key);
-    if (tile === undefined || running) return;
+    if (tile === undefined || solvingMoves) return;
     move(tile);
     board.current?.querySelectorAll("button")[tiles.indexOf(tile)].focus();
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
+    <div className="grid justify-items-center text-center">
       <div
         aria-label="Sliding puzzle of the logo"
-        className="relative size-64 touch-manipulation"
+        className="relative size-64 touch-manipulation outline-none"
         onKeyDown={onKeyDown}
         ref={board}
         role="group"
+        tabIndex={-1}
       >
         {tiles.map((tile) => {
           const cell = puzzle.places[tile];
@@ -110,20 +119,17 @@ export function LogoPuzzle() {
           );
         })}
       </div>
-      <div className="flex-[1_1_220px]">
-        <p className="max-w-[36ch]" role="status">
-          {complete
-            ? "The logo is whole again. The page is still missing."
-            : "The logo came apart too. Slide the tiles next to the gap to rebuild it."}
-        </p>
-        <p className="sr-only" role="status">
-          {lastMove}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <Button onClick={() => start(startShuffle)}>Shuffle</Button>
-          <Button onClick={() => start(startSolve)}>Solve it</Button>
-        </div>
+      {children}
+      {/* Room for two lines and the button, so the centred page stays still when they change. */}
+      <p className="mt-5 min-h-[2lh] max-w-[38ch] text-muted" role="status">
+        {hint(game)}
+      </p>
+      <div className="mt-3 min-h-11">
+        {isStuck(game) ? <Button onClick={solve}>Solve it</Button> : null}
       </div>
+      <p className="sr-only" role="status">
+        {lastMove}
+      </p>
     </div>
   );
 }
