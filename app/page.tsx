@@ -5,9 +5,11 @@ import {
   costPerQuestion,
   improvedCount,
   notCoveredCount,
+  passedInRun,
   questions,
   runDate,
   trialsPerQuestion,
+  trialsPerRun,
 } from "./benchmark/benchmark";
 import { Scoreboard } from "./benchmark/scoreboard";
 import { education, jobs, links, projects, solvedProblems, type SolvedProblem } from "./content";
@@ -32,6 +34,7 @@ const capitalize = (word: string) => word[0].toUpperCase() + word.slice(1);
 export default function Home() {
   return (
     <>
+      <Introduction />
       <Benchmark />
       <div className="shell">
         <Work />
@@ -42,30 +45,46 @@ export default function Home() {
   );
 }
 
+function Introduction() {
+  return (
+    <div className="shell grid gap-x-12 gap-y-3.5 pt-[clamp(18px,3.4vw,44px)] lg:grid-cols-[7fr_5fr] lg:items-end">
+      <h1 className="text-display">{identity.headline}</h1>
+      <p className="max-w-[44ch] text-lead">
+        I&apos;m {identity.name}, an {identity.role}. I work mostly in Python, TypeScript and
+        PostgreSQL, and I&apos;m now at {jobs[0].company}.
+      </p>
+    </div>
+  );
+}
+
 function Benchmark() {
   return (
     <section
-      aria-label="Benchmark"
-      className="border-b border-line pb-[clamp(28px,4vw,48px)]"
+      aria-labelledby="result"
+      className="border-b border-line pt-[clamp(34px,4.4vw,56px)] pb-[clamp(28px,4vw,48px)]"
     >
       <div className="shell">
-        <div className="grid gap-x-12 gap-y-3.5 pt-[clamp(18px,3.4vw,44px)] pb-[clamp(26px,4vw,46px)] lg:grid-cols-[7fr_5fr] lg:items-end">
-          <h1 className="text-display">{identity.headline}</h1>
-          <p className="max-w-[44ch] text-lead">
-            I&apos;m {identity.name}, an {identity.role}. I work mostly in Python, TypeScript
-            and PostgreSQL, and I&apos;m now at {jobs[0].company}. Below is one of my checks: the
-            same {questions.length} questions, asked {numberWord(trialsPerQuestion)} times each, with
-            and without my search tool for the Supabase Edge Functions docs.
-          </p>
+        <div className="grid gap-x-12 gap-y-3 pb-[clamp(18px,2vw,26px)] lg:grid-cols-[7fr_5fr]">
+          <h2 className="text-subject" id="result">
+            My search tool raised Claude&apos;s score from {passedInRun("alone")} to{" "}
+            {passedInRun("withTool")} out of&nbsp;{trialsPerRun}. It also doubled the cost.
+          </h2>
+          <div className="text-note">
+            <p className="max-w-[56ch] text-muted">
+              I asked the same {questions.length} questions about the Supabase Edge Functions docs{" "}
+              {numberWord(trialsPerQuestion)} times each, with and without the tool. Pick a column to
+              compare.
+            </p>
+            <Link className="inline-flex min-h-11 items-center text-link" href={article.path}>
+              Read how I tested it
+            </Link>
+          </div>
         </div>
         <Scoreboard />
         <p className="mt-[22px] max-w-[78ch] text-note text-muted">
-          The gain comes from {improvedCount} of the {questions.length} questions. Cost per question
-          doubled, from {costPerQuestion.alone} to {costPerQuestion.withTool}, and search has changed
-          since this run on {runDate}.{" "}
-          <Link className="text-link" href={article.path}>
-            Read how I tested it
-          </Link>
+          The gain comes from {improvedCount} of the {questions.length} questions. The cost per
+          question went from {costPerQuestion.alone} to {costPerQuestion.withTool}. Search has changed
+          since this run on {runDate}.
         </p>
         <details className="mt-3.5 max-w-[78ch]">
           <summary className="min-h-11 cursor-pointer py-[9px] font-medium">
