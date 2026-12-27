@@ -43,7 +43,8 @@ export function DescriptionFigure() {
       </div>
       <Legend items={placements.map(({ label, style }) => ({ swatch: style, label }))} />
       <figcaption className="mt-3 text-muted">
-        Facts found by search. The line on the right marks all of them.
+        Facts found by search. The line on the right marks all of them. Each search Claude sent is
+        checked for every fact its question needs, so the 133 searches make 252 checks.
       </figcaption>
     </figure>
   );

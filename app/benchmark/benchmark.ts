@@ -106,7 +106,7 @@ export const questions: readonly Question[] = [
   {
     id: "routes-not-matching",
     kind: "troubleshoot",
-    text: "I'm using Hono in an edge function called `shop`. My route app.get('/products') never matches. What am I missing?",
+    text: "I'm using Hono in an edge function called \"shop\". My route app.get('/products') never matches. What am I missing?",
     results: { alone: allPass, withTool: allPass },
   },
   {
@@ -214,10 +214,7 @@ export const kinds = (Object.keys(kindNames) as Kind[]).map((id) => ({
 export const notCoveredCount = questions.filter(({ kind }) => kind === "not_covered").length;
 
 export function resultSentence({ results }: Question, run: RunId) {
-  const passed = countPassed(results[run]);
-  return passed === 0
-    ? `Wrong ${trialsPerQuestion} times out of ${trialsPerQuestion}.`
-    : `Right ${passed} times out of ${trialsPerQuestion}.`;
+  return `Passed ${countPassed(results[run])} of ${trialsPerQuestion} trials.`;
 }
 
 export function describeQuestion(index: number) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import {
   describeQuestion,
   exampleIndex,
@@ -25,8 +25,13 @@ const markStyles: Record<TrialMark, string> = {
 const legend: { mark: TrialMark; label: string }[] = [
   { mark: "passed", label: "Passed" },
   { mark: "failed", label: "Failed" },
-  { mark: "fixed", label: "Fixed by my tool" },
+  { mark: "fixed", label: "Passed only with my tool" },
 ];
+
+/** One column per kind of question, as wide as the number of questions it holds. */
+const kindColumns = {
+  "--kinds": kinds.map(({ count }) => `${count}fr`).join(" "),
+} as CSSProperties;
 
 const wrap = (index: number) => (index + questions.length) % questions.length;
 
@@ -85,26 +90,34 @@ export function Scoreboard() {
         </div>
         <div
           aria-label={`${questions.length} benchmark questions`}
-          className="grid grid-cols-12 gap-y-4 sm:grid-cols-24"
+          className="grid grid-cols-12 gap-y-7 sm:grid-cols-(--kinds) sm:gap-x-1.5"
           onKeyDown={onBankKeyDown}
           ref={bank}
           role="group"
+          style={kindColumns}
         >
-          {questions.map((item, index) => (
-            <QuestionButton
-              index={index}
-              key={item.id}
-              onSelect={() => select(index)}
-              question={item}
-              selected={index === selected}
-            />
+          {kinds.map(({ id }) => (
+            <div className="contents sm:grid sm:auto-cols-fr sm:grid-flow-col" key={id}>
+              {questions.map((item, index) =>
+                item.kind === id ? (
+                  <QuestionButton
+                    index={index}
+                    key={item.id}
+                    onSelect={() => select(index)}
+                    question={item}
+                    selected={index === selected}
+                  />
+                ) : null,
+              )}
+            </div>
           ))}
         </div>
-        <div className="hidden grid-cols-24 text-label text-muted sm:grid">
-          {kinds.map(({ id, name, count }) => (
-            <span className="not-first:pl-2" key={id} style={{ gridColumn: `span ${count}` }}>
-              {name}
-            </span>
+        <div
+          className="hidden grid-cols-(--kinds) gap-x-1.5 text-label text-muted sm:grid"
+          style={kindColumns}
+        >
+          {kinds.map(({ id, name }) => (
+            <span key={id}>{name}</span>
           ))}
         </div>
         <ul className="flex flex-wrap gap-x-[22px] gap-y-1.5 text-label text-muted">
@@ -119,18 +132,18 @@ export function Scoreboard() {
 
       <div className="mt-6 grid gap-x-10 gap-y-4 border-t border-line pt-5 lg:min-h-[190px] lg:grid-cols-2">
         <div>
-          <h2 className="min-h-[5lh] max-w-[30ch] text-question font-medium wrap-break-word">
-            {question.text}
-          </h2>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <StepButton label="Previous" onClick={() => step(-1)} />
             <StepButton label="Next question" onClick={() => step(1)} />
             <span className="whitespace-nowrap text-muted tabular-nums">
               {selected + 1} of {questions.length}
             </span>
           </div>
+          <p className="mt-4 min-h-[5lh] max-w-[30ch] font-head text-question font-medium wrap-break-word">
+            {question.text}
+          </p>
         </div>
-        <dl className="grid gap-2.5">
+        <dl className="grid content-start gap-2.5">
           <RunResult question={question} run="alone" />
           <RunResult question={question} run="withTool" />
         </dl>
@@ -168,15 +181,11 @@ type QuestionButtonProps = {
 };
 
 function QuestionButton({ question, index, selected, onSelect }: QuestionButtonProps) {
-  const startsKind = index > 0 && questions[index - 1].kind !== question.kind;
-
   return (
     <button
       aria-label={describeQuestion(index)}
       aria-pressed={selected}
-      className={`relative grid gap-6 rounded-focus px-0.5 py-[5px] focus-visible:z-10 sm:gap-[54px] sm:py-1.5 ${
-        startsKind ? "sm:ml-1.5" : ""
-      } ${selected ? "bg-surface inset-ring-2 inset-ring-ink" : ""}`}
+      className="group relative grid gap-2.5 rounded-focus px-0.5 py-[5px] focus-visible:z-10 max-sm:aria-pressed:bg-surface max-sm:aria-pressed:inset-ring-2 max-sm:aria-pressed:inset-ring-ink sm:gap-[54px] sm:py-1.5 sm:focus-visible:outline-none"
       onClick={onSelect}
       tabIndex={selected ? 0 : -1}
       type="button"
@@ -191,7 +200,7 @@ function QuestionButton({ question, index, selected, onSelect }: QuestionButtonP
 function Trials({ marks, delay }: { marks: TrialMark[]; delay: number }) {
   return (
     <span
-      className="grid gap-[3px] motion-safe:animate-land"
+      className="grid gap-[3px] rounded-focus motion-safe:animate-land sm:group-aria-pressed:outline-2 sm:group-aria-pressed:outline-offset-1 sm:group-focus-visible:outline-4"
       style={{ animationDelay: `${delay * 5}ms` }}
     >
       {marks.map((mark, trial) => (

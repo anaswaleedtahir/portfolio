@@ -39,7 +39,7 @@ export const solvedProblems: readonly SolvedProblem[] = [
 export const projects = [
   {
     name: "Supabase Docs MCP",
-    body: "The search tool in the benchmark above. It also answers questions about your own deploys, and the database decides which rows you can see. Built with TypeScript, PostgreSQL and pgvector.",
+    body: "The search tool in the benchmark above. A second tool, for signed-in users, reads only their own deploy records. Built with TypeScript, PostgreSQL and pgvector.",
     link: { label: "Source code", href: links.searchTool },
   },
   {
@@ -49,7 +49,7 @@ export const projects = [
   },
   {
     name: "Clip Insights",
-    body: "A Chrome extension and web app that answers questions about YouTube videos. Built by a team of five.",
+    body: "A Chrome extension and web app that answers questions about YouTube videos. Built by a team of five. I built the chatbot.",
     link: { label: "Visit site", href: "https://clipinsights.org" },
   },
   {

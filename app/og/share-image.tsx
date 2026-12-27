@@ -1,14 +1,9 @@
 import { ImageResponse } from "next/og";
-import { identity, identityColors, identityTitle } from "./identity/identity";
-import { Logo } from "./identity/logo";
-import { loadOxanium } from "./og/load-oxanium";
+import { identity, identityColors, shareImageSize } from "../identity/identity";
+import { Logo } from "../identity/logo";
+import { loadOxanium } from "./load-oxanium";
 
-export const alt = `${identityTitle}. ${identity.headline}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-export const dynamic = "force-static";
-
-export default async function OpenGraphImage() {
+export async function renderShareImage(headline: string) {
   const oxanium = await loadOxanium();
 
   return new ImageResponse(
@@ -43,10 +38,10 @@ export default async function OpenGraphImage() {
             letterSpacing: "-0.012em",
           }}
         >
-          {identity.headline}
+          {headline}
         </div>
       </div>
     ),
-    { ...size, fonts: [oxanium] },
+    { ...shareImageSize, fonts: [oxanium] },
   );
 }

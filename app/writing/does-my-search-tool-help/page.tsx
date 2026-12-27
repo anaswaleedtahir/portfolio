@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   costPerQuestion,
@@ -13,16 +14,15 @@ import {
 } from "../../benchmark/benchmark";
 import { RunResult } from "../../benchmark/run-result";
 import { links } from "../../content";
-import { identity } from "../../identity/identity";
+import { identity, shareImage } from "../../identity/identity";
 import { numberWord } from "../../number-word";
-import { alt, size } from "../../opengraph-image";
 import { article } from "./article";
 import { DescriptionFigure } from "./description-figure";
 
-const { title, description, path } = article;
+const { title, description, path, published } = article;
 
 export const metadata: Metadata = {
-  title: `${title} ${identity.name}`,
+  title: `${title} | ${identity.name}`,
   description,
   alternates: { canonical: path },
   openGraph: {
@@ -30,12 +30,18 @@ export const metadata: Metadata = {
     description,
     type: "article",
     url: path,
-    images: { url: "/opengraph-image", alt, ...size },
+    publishedTime: published,
+    authors: identity.name,
+    images: shareImage(`${path}/share.png`, title),
   },
   twitter: { card: "summary_large_image", title, description },
 };
 
 const example = questions[exampleIndex];
+const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
 const passedAlone = passedInRun("alone");
 const passedWithTool = passedInRun("withTool");
 
@@ -44,6 +50,13 @@ export default function Article() {
     <article className="shell">
       <header className="pt-[clamp(18px,3.4vw,44px)] pb-[clamp(26px,4vw,46px)]">
         <h1 className="max-w-[16ch] text-display">{title}</h1>
+        <p className="mt-5 text-muted">
+          By{" "}
+          <Link className="text-link" href="/">
+            {identity.name}
+          </Link>
+          , <time dateTime={published}>{publishedLabel}</time>
+        </p>
         <p className="mt-5 max-w-[60ch] text-lead">
           Yes, but only on {numberWord(improvedCount)} of {questions.length} questions, and it doubled
           the average cost per question.
@@ -139,8 +152,8 @@ export default function Article() {
         <DescriptionFigure />
         <p>
           The full benchmark also dropped, from {passedWithTool} to 70 of {trialsPerRun}. One trial is
-          a small difference, but both misses were on the same question, and the passage that answers
-          it had dropped out of the search results. I kept the description at the front.
+          a small difference, but the two misses were on the same question, and the passage that
+          answers it had dropped out of the search results. I kept the description at the front.
         </p>
         <p>
           The replayed searches favor the version of search that was live when they were recorded, so
@@ -156,13 +169,13 @@ export default function Article() {
             {numberWord(improvedCount)} questions, on one model.
           </li>
           <li>
-            I measured no effect on made-up answers. With and without the tool, Claude said so every
-            time the docs had no answer.
+            I saw no effect on made-up answers in the {numberWord(notCoveredCount)} questions the docs
+            do not cover. With and without the tool, Claude said so every time.
           </li>
           <li>
             There was one new miss. Claude alone always passed a question about serving HTML. With
-            the tool it failed one trial, because its searches did not return the exception for custom
-            domains.
+            the tool it failed one trial. It said its searches had not returned the exception for
+            custom domains.
           </li>
           <li>
             The numbers are for an older version of search. It matched by meaning only, and now it

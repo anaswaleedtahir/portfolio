@@ -55,7 +55,7 @@ function Benchmark() {
             I&apos;m {identity.name}, an {identity.role}. I work mostly in Python, TypeScript
             and PostgreSQL, and I&apos;m now at {jobs[0].company}. Below is one of my checks: the
             same {questions.length} questions, asked {numberWord(trialsPerQuestion)} times each, with
-            and without a search tool I built.
+            and without my search tool for the Supabase Edge Functions docs.
           </p>
         </div>
         <Scoreboard />
@@ -75,7 +75,7 @@ function Benchmark() {
             An AI judge checked each answer against facts from the docs, and every required fact had
             to be there. {capitalize(numberWord(notCoveredCount))} questions have no answer in the
             docs. For those, Claude had to say so and make nothing up. The judge&apos;s verdicts match a
-            hand reading of 30 trials.
+            hand reading of 30 trials, which also shaped the grading rules.
           </p>
         </details>
       </div>

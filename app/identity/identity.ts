@@ -15,11 +15,17 @@ export const identityColors = {
   muted: "#a0a6ac",
 } as const;
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+const siteUrl = "https://anaswaleedtahir.com";
+
+export const shareImageSize = { width: 1200, height: 630 } as const;
+
+/** Describes a `share.png` route. The extension makes hosts send it as an image. */
+export const shareImage = (url: string, headline: string) => ({
+  url,
+  alt: `${identityTitle}. ${headline}`,
+  type: "image/png",
+  ...shareImageSize,
+});
 
 export const identityTitle = `${identity.name}, ${identity.role}`;
 const description = `${identity.name} is an ${identity.role} in ${identity.location}, who builds AI features and checks that they work.`;
@@ -34,6 +40,7 @@ export const identityMetadata: Metadata = {
     title: identityTitle,
     description,
     type: "website",
+    images: shareImage("/share.png", identity.headline),
   },
   twitter: {
     card: "summary_large_image",
