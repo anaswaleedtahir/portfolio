@@ -7,13 +7,14 @@ import { article } from "./writing/does-my-search-tool-help/article";
 
 export function Header() {
   return (
-    <header className="shell flex items-center gap-3 py-5">
+    <header className="shell flex items-center gap-x-3 py-5 max-sm:flex-wrap max-sm:pt-2 max-sm:pb-0">
       <Link className="flex min-h-11 items-center gap-3" href="/">
         <Logo size={32} />
-        <span className="font-semibold max-xs:sr-only">{identity.name}</span>
+        <span className="font-semibold">{identity.name}</span>
       </Link>
-      <nav aria-label="Site sections" className="ml-auto flex gap-[clamp(10px,3vw,28px)] max-xs:text-label">
+      <nav aria-label="Site sections" className="ml-auto flex gap-[clamp(10px,3vw,28px)] max-sm:w-full max-sm:justify-between max-sm:gap-0 max-xs:text-label">
         <NavLink href="/#work">Work</NavLink>
+        <NavLink href="/#projects">Projects</NavLink>
         <NavLink href={article.path}>Writing</NavLink>
         <NavLink href="/#experience">Experience</NavLink>
         <NavLink href="#contact">Contact</NavLink>
@@ -36,8 +37,11 @@ function NavLink({ href, children }: { href: string; children: string }) {
 export function Footer() {
   return (
     <footer className="mt-section border-t border-line" id="contact">
-      <div className="shell grid gap-x-14 gap-y-[18px] py-[clamp(34px,5vw,60px)] text-lead md:grid-cols-[1fr_22rem]">
-        <h2 className="text-closing">Get in touch</h2>
+      <div
+        className="shell grid gap-x-14 gap-y-[18px] py-[clamp(34px,5vw,60px)] text-lead md:grid-cols-[1fr_22rem]"
+        data-reveal="text"
+      >
+        <h2 className="text-section">Get in touch</h2>
         <div className="grid gap-y-2">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <FooterLink href={links.email}>{emailAddress}</FooterLink>

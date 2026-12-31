@@ -124,6 +124,7 @@ export function Scoreboard() {
         <div
           aria-label={`${questions.length} benchmark questions`}
           className="grid grid-cols-12 gap-y-7 sm:grid-cols-(--kinds) sm:gap-x-1.5"
+          data-reveal="figure"
           onKeyDown={onBankKeyDown}
           ref={bank}
           role="group"
@@ -178,7 +179,7 @@ export function Scoreboard() {
               {steppable.indexOf(selected) + 1} of {steppable.length}
             </span>
           </div>
-          <p className="mt-4 min-h-[5lh] max-w-[30ch] font-head text-question font-medium wrap-break-word">
+          <p className="mt-4 min-h-[5lh] max-w-[40ch] font-head text-question font-medium wrap-break-word">
             {question.text}
           </p>
         </div>
@@ -249,7 +250,7 @@ function Trials({ marks, index }: { marks: TrialMark[]; index: number }) {
   return (
     <span
       className={`grid gap-[3px] rounded-focus sm:group-hover:outline-2 sm:group-hover:outline-offset-1 sm:group-hover:outline-muted sm:group-aria-pressed:outline-2 sm:group-aria-pressed:outline-offset-1 sm:group-aria-pressed:outline-ink sm:group-focus-visible:outline-4 ${
-        landsLast ? "" : "motion-safe:animate-land"
+        landsLast ? "" : "draw-land"
       }`}
       style={landsLast ? undefined : { animationDelay: `${sweepDelay(index)}ms` }}
     >
@@ -257,7 +258,7 @@ function Trials({ marks, index }: { marks: TrialMark[]; index: number }) {
         <span
           className={`h-(--trial) ${markStyles[mark]} ${
             mark === "failed" ? "" : "first:rounded-tr-cell last:rounded-bl-cell"
-          } ${landsLast ? "motion-safe:animate-fix" : ""}`}
+          } ${landsLast ? "draw-fix" : ""}`}
           key={trial}
           style={landsLast ? { animationDelay: `${fixDelay(index)}ms` } : undefined}
         />

@@ -15,6 +15,10 @@ export function periodLabel({ start, end }: Job) {
 
 const sameMonth = (a?: Month, b?: Month) => a && b && monthIndex(a) === monthIndex(b);
 
+/** The track draws at one speed, from the oldest month to now. */
+const drawMs = 800;
+const drawTime = (percent: number) => `${(percent / 100) * drawMs}ms`;
+
 /**
  * Work history on one track, oldest first. "Now" is the month the site was built.
  * Two jobs that share a month get half of it each.
@@ -44,7 +48,7 @@ export function Timeline() {
     .filter(({ left }) => left > 25 && left < 75);
 
   return (
-    <div aria-hidden="true" className="mt-[22px] text-label text-muted">
+    <div aria-hidden="true" className="mt-[22px] text-label text-muted" data-reveal="figure">
       <div className="relative h-3.5 bg-surface lg:mt-[46px]">
         {segments.map(({ company, left, width, finished }) => (
           <div
@@ -54,7 +58,8 @@ export function Timeline() {
           >
             <span className="absolute bottom-full pb-1 text-ink max-lg:hidden">{company}</span>
             <div
-              className={`h-full bg-mark ${finished ? "mr-[3px] rounded-tr-cell" : ""}`}
+              className={`draw-time h-full bg-mark ${finished ? "mr-[3px] rounded-tr-cell" : ""}`}
+              style={{ animationDelay: drawTime(left), animationDuration: drawTime(width) }}
             />
           </div>
         ))}
