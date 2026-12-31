@@ -170,7 +170,7 @@ export function PoolingFigure() {
         />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5">
-        <Button className="min-w-36" onClick={() => setPooled(!pooled)} pressed={pooled} quiet>
+        <Button className="min-w-36" onClick={() => setPooled(!pooled)} pressed={pooled}>
           PgBouncer <span aria-hidden="true">{pooled ? "on" : "off"}</span>
         </Button>
         <p aria-hidden="true" className="tabular-nums">

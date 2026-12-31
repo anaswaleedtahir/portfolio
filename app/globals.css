@@ -2,12 +2,14 @@
 
 @theme {
   --color-*: initial;
-  --color-ground: #090a0b;
+  --color-ground: #101113;
   --color-surface: #171a1c;
   --color-line: #272a2e;
   --color-mark: #5f666d;
-  --color-muted: #a0a6ac;
-  --color-ink: #f1f3f4;
+  --color-muted: #b2b7bc;
+  --color-ink: #d2d5d9;
+  --color-heading: #dce0e3;
+  --color-title: #e1e4e7;
   --color-gain: #3dd598;
   --color-gain-range: #296e55;
 
@@ -21,16 +23,14 @@
   --text-body: 1.0625rem;
   --text-lead: 1.125rem;
   --text-item: 1.5rem;
-  --text-item--line-height: 1.08;
-  --text-question: clamp(1.3125rem, 2.5vw, 1.75rem);
-  --text-question--line-height: 1.25;
+  --text-item--line-height: 1.25;
+  --text-question: clamp(1.1875rem, 1.6vw, 1.3125rem);
+  --text-question--line-height: 1.35;
   --text-subject: clamp(1.4375rem, 2.6vw, 1.9375rem);
   --text-subject--line-height: 1.08;
-  --text-closing: clamp(1.75rem, 4vw, 2.875rem);
-  --text-closing--line-height: 1.08;
-  --text-section: clamp(1.875rem, 4.4vw, 3.125rem);
+  --text-section: 2rem;
   --text-section--line-height: 1.08;
-  --text-display: clamp(2.125rem, 5.6vw, 4rem);
+  --text-display: clamp(2rem, 4vw, 3rem);
   --text-display--line-height: 1.08;
 
   --breakpoint-*: initial;
@@ -51,8 +51,15 @@
   --duration-quick: 150ms;
   --duration-fast: 250ms;
   --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-slower: 450ms;
+  --duration-very-slow: 500ms;
+  --duration-slowest: 600ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --distance-micro: 4px;
+  --distance-small: 6px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
 
   --motion-hover-in: 120ms;
   --motion-hover-out: 200ms;
@@ -63,35 +70,11 @@
   --motion-ease: var(--ease-smooth-out);
   --motion-distance-enter: var(--distance-micro);
 
-  --animate-land: land var(--duration-fast) var(--motion-ease) backwards;
-  --animate-fix: fix var(--duration-medium) var(--motion-ease) backwards;
   --animate-enter: enter var(--duration-fast) var(--motion-ease) backwards;
   --animate-swap: enter var(--motion-swap) var(--motion-ease) backwards;
   --animate-fade: fade var(--duration-quick) var(--motion-ease) backwards;
 
   --animate-request: request 1.1s ease-in-out both;
-
-  @keyframes land {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  @keyframes fix {
-    0% {
-      background-color: var(--color-ink);
-      clip-path: inset(0 100% 0 0);
-    }
-    45% {
-      background-color: var(--color-ink);
-    }
-    100% {
-      clip-path: inset(0 0 0 0);
-    }
-  }
 
   @keyframes enter {
     from {
@@ -139,19 +122,36 @@
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: 1.55;
+    /* macOS draws light text on dark too heavy without these. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-head);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.012em;
     text-wrap: balance;
+    color: var(--color-heading);
+  }
+
+  h1 {
+    font-weight: 550;
+    color: var(--color-title);
+  }
+
+  p {
+    line-height: 1.65;
   }
 
   button {
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
@@ -182,26 +182,21 @@
   padding-inline: var(--spacing-gutter);
 }
 
-@utility text-link {
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
-
-  @media (hover: hover) {
-    &:hover {
-      text-decoration-thickness: 2px;
-    }
-  }
-}
-
 @layer components {
-  .nav-link {
+  .nav-link,
+  .text-link {
     text-decoration: underline 1px transparent;
     text-underline-offset: 4px;
     transition: text-decoration-color var(--motion-hover-out) var(--motion-ease);
   }
 
+  .text-link {
+    text-decoration-color: var(--color-mark);
+  }
+
   @media (hover: hover) {
-    .nav-link:hover {
+    .nav-link:hover,
+    .text-link:hover {
       text-decoration-color: currentColor;
       transition-duration: var(--motion-hover-in);
     }
@@ -209,8 +204,82 @@
 
   @media (prefers-reduced-motion: reduce) {
     .nav-link,
-    .nav-link:hover {
+    .text-link {
       transition: none;
+    }
+  }
+
+  /* The introduction is one sequence across both columns. It starts with the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-lead {
+      --reveal-distance: var(--distance-medium);
+      animation: reveal var(--duration-slowest) var(--motion-ease) backwards;
+    }
+
+    .intro-support {
+      --reveal-distance: var(--distance-base);
+      animation: reveal var(--duration-very-slow) var(--motion-ease) 90ms backwards;
+    }
+
+    .intro-aside {
+      animation: fade var(--duration-very-slow) var(--motion-ease) 160ms backwards;
+    }
+  }
+
+  /* A text group. Its direct children are its layers. ScrollReveal sets the state. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-reveal="text"][data-reveal-state="wait"] > * {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="text"][data-reveal-state="play"] > * {
+      --reveal-distance: var(--distance-small);
+      animation: reveal var(--duration-slow) var(--motion-ease) 120ms backwards;
+
+      &:first-child {
+        --reveal-distance: var(--distance-medium);
+        animation-duration: var(--duration-very-slow);
+        animation-delay: 0ms;
+      }
+
+      &:nth-child(2) {
+        --reveal-distance: var(--distance-base);
+        animation-duration: var(--duration-slower);
+        animation-delay: 70ms;
+      }
+    }
+  }
+
+  /*
+   * A figure. Its drawing holds the first frame until ScrollReveal sets a state, so it never
+   * shows finished and then starts again. The figures set their own delays and drawing times.
+   */
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-reveal="figure"]:not([data-reveal-state="done"]) {
+      --draw-state: paused;
+
+      .draw-land {
+        animation: land var(--duration-fast) var(--motion-ease) var(--draw-state) backwards;
+      }
+
+      .draw-fix {
+        animation: fix var(--duration-medium) var(--motion-ease) var(--draw-state) backwards;
+      }
+
+      .draw-use {
+        animation: use var(--duration-medium) var(--motion-ease) var(--draw-state) backwards;
+      }
+
+      /* Constant speed, for a bar whose length is time. */
+      .draw-time {
+        animation: land linear var(--draw-state) backwards;
+      }
+    }
+
+    [data-reveal="figure"][data-reveal-state="play"] {
+      --draw-state: running;
     }
   }
 
@@ -219,7 +288,7 @@
       transition:
         scale var(--motion-release) var(--motion-ease),
         background-color var(--motion-hover-out) ease,
-        color var(--motion-hover-out) ease;
+        border-color var(--motion-hover-out) ease;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -269,4 +338,42 @@
       var(--color-ink) 0 calc(50% + 1.3px),
       transparent 0
     );
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}
+
+/* A shape is drawn from left to right. */
+@keyframes land {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A fixed trial lands in ink, then turns green. */
+@keyframes fix {
+  0% {
+    background-color: var(--color-ink);
+    clip-path: inset(0 100% 0 0);
+  }
+  45% {
+    background-color: var(--color-ink);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A record starts like its neighbours, then turns green. */
+@keyframes use {
+  from {
+    background-color: var(--color-mark);
+  }
 }

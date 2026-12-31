@@ -1,5 +1,4 @@
 import { numberWord } from "./number-word";
-import { article } from "./writing/does-my-search-tool-help/article";
 
 export const emailAddress = "anaswaleedtahir@gmail.com";
 
@@ -41,12 +40,11 @@ export const solvedProblems: readonly SolvedProblem[] = [
 
 type ProjectLink = { label: string; href: string };
 
-/** The tool that the benchmark scores. Its score comes from the benchmark data. */
+/** The tool that the benchmark scores. The homepage shows the benchmark inside this project. */
 export const leadProject: { name: string; body: string; links: readonly ProjectLink[] } = {
   name: "Supabase Docs MCP",
-  body: "The search tool in the benchmark above. A second tool, for signed-in users, reads only their own deploy records. Built with TypeScript, PostgreSQL and pgvector.",
+  body: "An MCP server that lets AI models search the Supabase Edge Functions docs. A second tool, for signed-in users, reads only their own deploy records. Built with TypeScript, PostgreSQL and pgvector.",
   links: [
-    { label: "Read how I tested it", href: article.path },
     { label: "Source code", href: links.searchTool },
     { label: "Full method", href: links.method },
   ],
@@ -97,7 +95,7 @@ export const jobs: readonly Job[] = [
     title: "Full Stack AI Software Engineer",
     start: { year: 2025, month: 4 },
     end: { year: 2026, month: 10 },
-    body: `I built AI features and backend services for US and EU clients, from design to deployment. For LifeHub Education I delivered the Django backend and Next.js frontend, and the ${numberWord(solvedProblems.length)} fixes above.`,
+    body: `I built AI features and backend services for US and EU clients, from design to deployment. For LifeHub Education I delivered the Django backend and Next.js frontend, and the ${numberWord(solvedProblems.length)} fixes in Selected work.`,
   },
   {
     company: "Techtics.AI",
